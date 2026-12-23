@@ -100,12 +100,32 @@ curl -X POST http://localhost:8000/api/v1/frames/analyze \
 | `SENTINEL_CONVERGENCE_DISTANCE` | `0.14` | Normalized radius for crowd clustering |
 | `SENTINEL_CONVERGENCE_MIN_TRACKS` | `3` | Minimum subjects to trigger convergence |
 
-## Extending with Live RTSP & YOLO
+## Ultralytics YOLO Edge Worker
 
-To connect real CCTV cameras:
-1. Run an edge CV worker (e.g. Ultralytics YOLOv8 + OpenCV reading RTSP streams).
-2. Normalize each detected bounding box to `[0.0, 1.0]` coordinates.
-3. POST detection batches to `/api/v1/frames/analyze` for the corresponding `camera_id`.
+Sentinel VAAS ships with a ready-to-use edge worker in `edge_worker/` powered by **Ultralytics YOLO** (`yolo11n.pt` / `yolov8n.pt`) and built-in **ByteTrack** or **BoT-SORT** multi-object tracking. It normalizes `xyxyn` bounding boxes, maps COCO classes (`person`, vehicles, bags/packages), and forwards throttled frames to `POST /api/v1/frames/analyze`.
+
+### Install edge dependencies
+
+```bash
+pip install -e ".[edge]"
+```
+
+### Run against an RTSP stream, video file, or webcam
+
+```bash
+python -m edge_worker.worker \
+  --camera-id cam-north-gate \
+  --source rtsp://camera.local:554/stream1 \
+  --model yolo11n.pt \
+  --tracker bytetrack.yaml \
+  --api-url http://localhost:8000 \
+  --target-fps 5
+```
+
+- Use `--source 0` for a local webcam or `--source path/to/clip.mp4` for recorded footage.
+- Use `--tracker botsort.yaml` for appearance-assisted tracking on crowded scenes.
+- Use `--dry-run` to inspect normalized JSON payloads without posting to the API.
+- Use `--save-annotated` to leverage Ultralytics' built-in visual overlay output.
 
 ## Running Tests
 
