@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Sentinel VAAS — Proactive Visual Analytics Console</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-dot" id="conn-dot" aria-hidden="true"></div>
+        <div>
+          <h1>Sentinel <span>VAAS</span></h1>
+          <p class="subtitle">Proactive &amp; Predictive CCTV Visual Analytics</p>
+        </div>
+      </div>
+
+      <div class="topbar-stats">
+        <div class="stat-chip">
+          <span class="label">Stream</span>
+          <strong id="stat-conn">Connecting…</strong>
+        </div>
+        <div class="stat-chip">
+          <span class="label">Frames</span>
+          <strong id="stat-frames">0</strong>
+        </div>
+        <div class="stat-chip">
+          <span class="label">Open Alerts</span>
+          <strong id="stat-alerts">0</strong>
+        </div>
+        <a class="docs-link" href="/docs" target="_blank" rel="noopener">API Docs ↗</a>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="panel feed-panel" aria-label="Live Camera Analytics Feed">
+        <div class="panel-header">
+          <div class="camera-selector-wrap">
+            <label for="camera-select" class="sr-only">Camera</label>
+            <select id="camera-select"></select>
+            <span id="camera-location" class="muted"></span>
+          </div>
+
+          <div class="sim-controls">
+            <label for="scenario-select" class="sr-only">Simulation Scenario</label>
+            <select id="scenario-select">
+              <option value="predicted_breach">Predicted Breach</option>
+              <option value="loitering">Loitering Anomaly</option>
+              <option value="crowd_convergence">Crowd Convergence</option>
+              <option value="erratic_sprint">Erratic Sprint</option>
+              <option value="normal">Normal Traffic</option>
+            </select>
+            <button id="btn-sim-start" class="btn primary" type="button">Start Sim</button>
+            <button id="btn-sim-stop" class="btn ghost" type="button">Stop</button>
+          </div>
+        </div>
+
+        <div class="canvas-stage">
+          <canvas id="scene-canvas" width="960" height="540" aria-label="Live analytics viewport"></canvas>
+          <div class="hud-overlay-top">
+            <span class="hud-pill" id="hud-camera-id">NO CAMERA</span>
+            <span class="hud-pill" id="hud-latency">0.0 ms</span>
+            <span class="hud-pill severity-normal" id="hud-severity">NORMAL</span>
+          </div>
+          <div class="hud-legend">
+            <span><i class="swatch restricted"></i>Restricted</span>
+            <span><i class="swatch perimeter"></i>Perimeter</span>
+            <span><i class="swatch loiter"></i>Loiter Zone</span>
+            <span><i class="swatch tripwire"></i>Tripwire</span>
+            <span><i class="swatch forecast"></i>Predicted Path</span>
+          </div>
+        </div>
+
+        <div class="risk-meter-row">
+          <div class="risk-meter-label">
+            <span>Scene Predictive Risk Score</span>
+            <strong id="risk-score-text">0%</strong>
+          </div>
+          <div class="risk-meter-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="risk-progressbar">
+            <div class="risk-meter-fill" id="risk-meter-fill"></div>
+          </div>
+        </div>
+
+        <div class="tracks-section">
+          <div class="section-subhead">
+            <h2>Active Tracks</h2>
+            <span id="track-count" class="muted">0 objects</span>
+          </div>
+          <div id="tracks-grid" class="tracks-grid">
+            <p class="empty-state">Start a simulation or stream frames to <code>POST /api/v1/frames/analyze</code>.</p>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel alerts-panel" aria-label="Proactive Alert Feed">
+        <div class="panel-header">
+          <div>
+            <h2>Proactive Alerts</h2>
+            <p class="muted small">Pre-emptive predictions &amp; playbook actions</p>
+          </div>
+          <button id="btn-refresh-alerts" class="btn ghost small-btn" type="button">Refresh</button>
+        </div>
+        <div id="alerts-list" class="alerts-list" aria-live="polite">
+          <p class="empty-state">No alerts triggered yet. Launch <strong>Predicted Breach</strong> to see an alert before entry.</p>
+        </div>
+      </aside>
+    </main>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>

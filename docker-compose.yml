@@ -1,0 +1,18 @@
+services:
+  sentinel-vaas:
+    build: .
+    container_name: sentinel-vaas
+    ports:
+      - "8000:8000"
+    environment:
+      SENTINEL_DB_PATH: /app/data/sentinel_vaas.db
+      SENTINEL_AUTO_SEED_DEMO: "true"
+      SENTINEL_ALERT_COOLDOWN_S: "8.0"
+      SENTINEL_LOITER_THRESHOLD_S: "10.0"
+      SENTINEL_HIGH_SPEED_THRESHOLD: "0.18"
+    volumes:
+      - sentinel_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  sentinel_data:
